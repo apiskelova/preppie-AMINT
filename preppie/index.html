@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preppie — Cook fast. Eat smart. Zero dish mountain.</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind Config for Dark Mode & Custom Sage Colors -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f4f7f2',
+                            100: '#e5ece1',
+                            200: '#ccd9c4',
+                            300: '#a9bfa0',
+                            400: '#9CAF88', // Primary Pastel Sage Green
+                            500: '#7d9468',
+                            600: '#627650',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for drawers */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    </style>
+</head>
+<body class="bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 font-sans transition-colors duration-300 antialiased selection:bg-sage-200 selection:text-neutral-900">
+
+    <!-- ==================== HEADER & NAVIGATION ==================== -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/85 dark:bg-neutral-950/85 border-b border-neutral-200/80 dark:border-neutral-800/80 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            
+            <!-- Left: Brand Logo -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-sage-400/20 dark:bg-sage-400/15 flex items-center justify-center text-sage-600 dark:text-sage-400 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </div>
+                <span class="text-xl font-bold tracking-tight">Preppie</span>
+            </a>
+
+            <!-- Center/Right: Navigation Links (Desktop) -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-600 dark:text-neutral-300">
+                <a href="#" onclick="filterProducts('All')" class="hover:text-sage-500 dark:hover:text-sage-400 transition-colors">Home</a>
+                <a href="#catalog" onclick="filterProducts('Gadgets')" class="hover:text-sage-500 dark:hover:text-sage-400 transition-colors">Gadgets</a>
+                <a href="#catalog" onclick="filterProducts('Food')" class="hover:text-sage-500 dark:hover:text-sage-400 transition-colors">Food</a>
+                <a href="#catalog" onclick="filterProducts('Value Sets')" class="hover:text-sage-500 dark:hover:text-sage-400 transition-colors">Sets</a>
+            </nav>
+
+            <!-- Far Right: Utility Icons -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Light/Dark Mode Toggle -->
+                <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2 rounded-xl text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                    <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+
+                <!-- User Account -->
+                <button onclick="openModal('auth-modal')" aria-label="Account" class="p-2 rounded-xl text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                </button>
+
+                <!-- Subtle Divider -->
+                <div class="h-5 w-px bg-neutral-200 dark:bg-neutral-800 mx-0.5"></div>
+
+                <!-- Wishlist -->
+                <button onclick="openDrawer('wishlist-drawer')" aria-label="Wishlist" class="relative p-2 rounded-xl text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                    <span id="wishlist-badge" class="hidden absolute -top-0.5 -right-0.5 bg-sage-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </button>
+
+                <!-- Shopping Cart -->
+                <button onclick="openDrawer('cart-drawer')" aria-label="Shopping Cart" class="relative p-2 rounded-xl text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                    </svg>
+                    <span id="cart-badge" class="hidden absolute -top-0.5 -right-0.5 bg-neutral-900 dark:bg-sage-400 text-white dark:text-neutral-950 text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative overflow-hidden bg-neutral-50 dark:bg-neutral-900/50 border-b border-neutral-200/60 dark:border-neutral-800/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-11 text-center">
+            <span class="inline-block py-0.5 px-2.5 rounded-full bg-sage-100 dark:bg-sage-400/15 text-sage-600 dark:text-sage-300 text-[11px] font-semibold tracking-wide uppercase mb-2.5">
+                Smart Kitchen &amp; Protein Staples
+            </span>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-neutral-900 dark:text-white max-w-3xl mx-auto leading-tight">
+                Cook fast. Eat smart. <span class="text-sage-500 dark:text-sage-400">Zero dish mountain.</span>
+            </h1>
+            <p class="mt-2.5 text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto leading-snug">
+                Verified kitchen gadgets and quick protein staples in a clean aesthetic. Made for students, small kitchens, and busy days.
+            </p>
+            <div class="mt-4 flex flex-wrap justify-center gap-3">
+                <a href="#catalog" onclick="switchLowerView('catalog')" class="px-5 py-2.5 rounded-xl bg-sage-400 hover:bg-sage-500 text-neutral-950 font-semibold text-xs sm:text-sm shadow-sm hover:shadow transition-all">
+                    Explore gadgets
+                </a>
+                <button type="button" onclick="switchLowerView('why-preppie')" class="px-5 py-2.5 rounded-xl bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-900 dark:text-white border border-neutral-200 dark:border-neutral-700 font-semibold text-xs sm:text-sm transition-all inline-flex items-center gap-2">
+                    <svg class="w-4 h-4 text-sage-600 dark:text-sage-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                    <span>Why Preppie?</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== LOWER SWITCHABLE AREA: CATALOG & WHY PREPPIE ==================== -->
+    <!-- ==================== PRODUCT CATALOG ==================== -->
+    <section id="catalog" class="max-w-7xl mx-auto min-w-0 overflow-x-clip px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Curated Essentials</h2>
+                <p class="text-sm text-neutral-500 dark:text-neutral-400 mt-1">Student-friendly prices. Clean design.</p>
+            </div>
+            
+            <!-- Interactive Filter Buttons -->
+            <div id="filter-buttons" class="flex flex-wrap gap-2">
+                <button onclick="filterProducts('All')" class="filter-btn active px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-neutral-900 text-white dark:bg-sage-400 dark:text-neutral-950">All</button>
+                <button onclick="filterProducts('Bestsellers')" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700">Bestsellers</button>
+                <button onclick="filterProducts('New')" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700">New</button>
+                <button onclick="filterProducts('Value Sets')" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700">Value Sets</button>
+                <button onclick="filterProducts('Gadgets')" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700">Gadgets</button>
+                <button onclick="filterProducts('Food')" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700">Food</button>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="product-grid" class="grid min-w-0 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Products injected via JS -->
+        </div>
+    </section>
+
+    <!-- ==================== WHY PREPPIE? (HIDDEN BY DEFAULT UNTIL TRIGGERED) ==================== -->
+    <section id="why-preppie" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="bg-neutral-50 dark:bg-neutral-900/50 border border-neutral-200/80 dark:border-neutral-800 rounded-3xl p-6 sm:p-10">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-4xl mx-auto text-center sm:text-left mb-12">
+                <div>
+                    <span class="inline-block py-1 px-3 rounded-full bg-sage-100 dark:bg-sage-400/15 text-sage-600 dark:text-sage-300 text-xs font-semibold tracking-wide uppercase mb-2">
+                        Why Preppie?
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Built for Dorm &amp; Studio Kitchens</h2>
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400 mt-1">Practical tools and clean mixes without clutter or wasted time.</p>
+                </div>
+                <button type="button" onclick="switchLowerView('catalog')" class="self-center sm:self-auto px-5 py-2.5 rounded-xl bg-sage-400 hover:bg-sage-500 text-neutral-950 font-semibold text-xs transition-colors shrink-0">
+                    &larr; Explore gadgets
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white dark:bg-neutral-900 p-7 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-sage-100 dark:bg-sage-400/15 text-sage-600 dark:text-sage-400 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Tested Quality</h3>
+                    <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">No questionable marketplace plastic—just reliable pieces suited for everyday kitchen use.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white dark:bg-neutral-900 p-7 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-sage-100 dark:bg-sage-400/15 text-sage-600 dark:text-sage-400 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Time &amp; Space Savers</h3>
+                    <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">Compact tools that fit small drawers and speed up daily meal prep.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white dark:bg-neutral-900 p-7 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-sage-100 dark:bg-sage-400/15 text-sage-600 dark:text-sage-400 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Easy Daily Routine</h3>
+                    <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">Pair smart tools with protein mixes and sets for meals ready in minutes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== QUICK RECIPES & TIPS ==================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="mb-8">
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Quick Recipes &amp; Tips</h2>
+            <p class="text-sm text-neutral-500 dark:text-neutral-400 mt-1">Minimal effort, maximum flavour.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Article 1 -->
+            <div class="group rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 flex flex-col justify-between hover:border-sage-400/60 transition-colors">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-sage-600 dark:text-sage-400">3-Min Recipe</span>
+                    <h3 class="text-xl font-bold mt-2 mb-3 group-hover:text-sage-600 dark:group-hover:text-sage-400 transition-colors">3-Minute Protein Pancakes in One Pan</h3>
+                    <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">Mix 2 scoops of QuickMix Vanilla with water using your Mini Electric Mixer, mist the Multi-Section Pan with olive oil, and flip golden pancakes in 180 seconds.</p>
+                </div>
+                <div class="mt-6 text-xs font-semibold text-neutral-900 dark:text-neutral-200 flex items-center gap-1">
+                    Read quick guide <span>&rarr;</span>
+                </div>
+            </div>
+
+            <!-- Article 2 -->
+            <div class="group rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 flex flex-col justify-between hover:border-sage-400/60 transition-colors">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-sage-600 dark:text-sage-400">Student Guide</span>
+                    <h3 class="text-xl font-bold mt-2 mb-3 group-hover:text-sage-600 dark:group-hover:text-sage-400 transition-colors">Meal Prep in 20 Minutes for Busy Weeks</h3>
+                    <p class="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">Use the Wireless Mini Chopper to prep aromatics in seconds, drain pasta straight from the pot with the Clip-On Strainer, and season everything evenly.</p>
+                </div>
+                <div class="mt-6 text-xs font-semibold text-neutral-900 dark:text-neutral-200 flex items-center gap-1">
+                    Read quick guide <span>&rarr;</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left">
+                <span class="font-bold text-lg tracking-tight">Preppie</span>
+                <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Preppie — Student E-commerce Project &bull; ahoj@preppie.cz &bull; @preppie.cz</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-6 text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                <button onclick="openModal('shipping-modal')" class="hover:text-neutral-900 dark:hover:text-white transition-colors">Shipping &amp; Payment</button>
+                <button onclick="openModal('returns-modal')" class="hover:text-neutral-900 dark:hover:text-white transition-colors">Returns &amp; Warranty</button>
+                <button onclick="openModal('contact-modal')" class="hover:text-neutral-900 dark:hover:text-white transition-colors">Contact</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== CART DRAWER ==================== -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-xs" onclick="closeDrawer('cart-drawer')"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white dark:bg-neutral-900 shadow-2xl flex flex-col border-l border-neutral-200 dark:border-neutral-800">
+            <div class="p-5 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+                <h3 class="font-bold text-lg">Your Cart</h3>
+                <button onclick="closeDrawer('cart-drawer')" class="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500">✕</button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4">
+                <!-- Cart items injected here -->
+            </div>
+            <div class="p-5 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950/50">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-sm text-neutral-600 dark:text-neutral-400">Total</span>
+                    <span id="cart-total" class="text-xl font-bold">0 CZK</span>
+                </div>
+                <button onclick="checkoutDemo()" class="w-full py-3 rounded-xl bg-sage-400 hover:bg-sage-500 text-neutral-950 font-semibold text-sm transition-colors">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== WISHLIST DRAWER ==================== -->
+    <div id="wishlist-drawer" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-xs" onclick="closeDrawer('wishlist-drawer')"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white dark:bg-neutral-900 shadow-2xl flex flex-col border-l border-neutral-200 dark:border-neutral-800">
+            <div class="p-5 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+                <h3 class="font-bold text-lg">Saved Favorites</h3>
+                <button onclick="closeDrawer('wishlist-drawer')" class="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500">✕</button>
+            </div>
+            <div id="wishlist-items" class="flex-1 overflow-y-auto p-5 space-y-4">
+                <!-- Wishlist items injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALS (AUTH, SHIPPING, RETURNS, CONTACT) ==================== -->
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-xs" onclick="closeModal('auth-modal')"></div>
+        <div class="relative w-full max-w-sm bg-white dark:bg-neutral-900 rounded-2xl p-6 shadow-xl border border-neutral-200 dark:border-neutral-800">
+            <button onclick="closeModal('auth-modal')" class="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600">✕</button>
+            <h3 class="text-xl font-bold mb-1">Welcome back</h3>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-5">Sign in or create a Preppie account.</p>
+            <form onsubmit="event.preventDefault(); showToast('Signed in as student@preppie.cz'); closeModal('auth-modal');" class="space-y-3">
+                <input type="email" required placeholder="Email address" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm focus:outline-none focus:border-sage-400">
+                <input type="password" required placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm focus:outline-none focus:border-sage-400">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-sage-400 hover:bg-sage-500 text-neutral-950 font-semibold text-sm transition-colors">Sign In / Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Shipping Modal -->
+    <div id="shipping-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-xs" onclick="closeModal('shipping-modal')"></div>
+        <div class="relative w-full max-w-md bg-white dark:bg-neutral-900 rounded-2xl p-6 shadow-xl border border-neutral-200 dark:border-neutral-800">
+            <button onclick="closeModal('shipping-modal')" class="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600">✕</button>
+            <h3 class="text-lg font-bold mb-3">Shipping &amp; Payment</h3>
+            <ul class="text-sm text-neutral-600 dark:text-neutral-300 space-y-2">
+                <li><strong>Zásilkovna Pickup:</strong> 79 CZK (Free over 1,200 CZK)</li>
+                <li><strong>Home Courier:</strong> 119 CZK (Dispatched within 24h)</li>
+                <li><strong>Payment Methods:</strong> Online Card, Apple Pay, Google Pay, Bank Transfer</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Returns Modal -->
+    <div id="returns-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-xs" onclick="closeModal('returns-modal')"></div>
+        <div class="relative w-full max-w-md bg-white dark:bg-neutral-900 rounded-2xl p-6 shadow-xl border border-neutral-200 dark:border-neutral-800">
+            <button onclick="closeModal('returns-modal')" class="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600">✕</button>
+            <h3 class="text-lg font-bold mb-3">Returns &amp; Warranty</h3>
+            <p class="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
+                14-day hassle-free returns on all unused items. All electronic kitchen gadgets include a full 24-month warranty.
+            </p>
+        </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contact-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-xs" onclick="closeModal('contact-modal')"></div>
+        <div class="relative w-full max-w-md bg-white dark:bg-neutral-900 rounded-2xl p-6 shadow-xl border border-neutral-200 dark:border-neutral-800">
+            <button onclick="closeModal('contact-modal')" class="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600">✕</button>
+            <h3 class="text-lg font-bold mb-3">Contact Us</h3>
+            <p class="text-sm text-neutral-600 dark:text-neutral-300 space-y-1">
+                <strong>Email:</strong> ahoj@preppie.cz<br>
+                <strong>Instagram / TikTok:</strong> @preppie.cz<br>
+                <span class="text-xs text-neutral-400 block mt-2">Preppie — Student E-commerce Project</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+        Added to cart
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // Paste your custom image files next to index.html and map each slot ID to its filename.
+        // Example to paste inside createProductVisual(slotId):
+        // return `<img src="images/${slotId}.jpg" alt="${slotId}" class="w-full h-full object-cover rounded-xl" />`;
+        const IMAGE_SLOT_FILES = {
+            "clip-on-strainer": "sitko.jpeg",
+            "oil-sprayer-2in1": "Olej.jpeg",
+            "digital-measuring-spoon": "VahaLzice.jpeg",
+            "usb-mini-chopper": "CesnekMixer.jpeg",
+            "pan-round-4-section": "PanCtyri.jpeg",
+            "pan-round-half": "PanDve.jpeg",
+            "pan-square-4-section": "panPancakeMeat.jpeg",
+            "mini-electric-whisk": "michac.jpeg",
+            "blend-and-go": "smoothieMixer.jpeg",
+            "quickmix-original": "SmesOG.jpeg",
+            "quickmix-wild-berry": "SmesBerries.jpeg",
+            "quickmix-banana": "smesBanana.jpeg",
+            "spice-veggie-herbs": "SpiceVeg.jpeg",
+            "spice-chicken-tofu": "SpiceTofu.jpeg",
+            "spice-cinnamon-oats": "spiceCin.jpeg",
+            "smooth-morning-set": "setPoriddge.jpeg"
+        };
+
+       
+        function createProductVisual(slotId, compact = false) {
+            const filename = IMAGE_SLOT_FILES[slotId];
+            const sizeClass = compact
+                ? "w-14 h-14 rounded-lg object-contain shrink-0 bg-neutral-100 dark:bg-neutral-800"
+                : "w-full h-full object-contain rounded-xl";
+
+            if (!filename) {
+                return `<div class="${sizeClass} flex items-center justify-center text-xs text-neutral-400">${slotId}</div>`;
+            }
+
+            return `
+                <!-- IMAGE: ${slotId} (${filename}) -->
+                <img src="${filename}" alt="${slotId}" class="${sizeClass}" loading="lazy">
+            `;
+        }
+
+           
+
+        // 1. Product Data 
+        const products = [
+            {
+                id: 1,
+                name: "Clip-on Silicone Pot Strainer",
+                price: 149,
+                category: "Gadgets",
+                tag: "Bestseller",
+                slotId: "clip-on-strainer",
+                desc: "Snaps onto pots and pans so you can drain pasta or veggies in seconds without hauling out a bulky colander."
+            },
+            {
+                id: 2,
+                name: "2-in-1 Oil Sprayer & Dispenser",
+                price: 199,
+                category: "Gadgets",
+                tag: "Bestseller",
+                slotId: "oil-sprayer-2in1",
+                desc: "Minimalist bottle that sprays a light mist for pans and air fryers or pours smoothly when tilted—no messy hands."
+            },
+            {
+                id: 3,
+                name: "Digital Measuring Spoon",
+                price: 229,
+                category: "Gadgets",
+                tag: "",
+                slotId: "digital-measuring-spoon",
+                desc: "Shows exact weight right in the handle (from 0.1 g) for protein powder, oats, or spices without extra bowls or a big scale."
+            },
+            {
+                id: 4,
+                name: "USB-C Mini Food Chopper",
+                price: 329,
+                category: "Gadgets",
+                tag: "Bestseller",
+                slotId: "usb-mini-chopper",
+                desc: "Chops garlic, onions, herbs, or nuts in seconds with one button. Cord-free, compact, and easy to rinse."
+            },
+            {
+                id: 5,
+                name: "Multi-Section Pan",
+                price: 449,
+                category: "Gadgets",
+                tag: "",
+                slotId: "pan-round-4-section",
+                variants: [
+                    { label: "Round 4-Section", slotId: "pan-round-4-section" },
+                    { label: "Round Half-and-Half", slotId: "pan-round-half" },
+                    { label: "Square 4-Section", slotId: "pan-square-4-section" }
+                ],
+                desc: "Non-stick pan with separate zones so you can cook eggs, veggies, or pancakes at once and wash fewer pans."
+            },
+            {
+                id: 6,
+                name: "Mini Electric Whisk Mixer",
+                price: 199,
+                category: "Gadgets",
+                tag: "New",
+                slotId: "mini-electric-whisk",
+                desc: "Compact handheld whisk/mixer that blends protein mixes, porridge, eggs, or matcha smoothly without clumps or a big blender."
+            },
+            {
+                id: 7,
+                name: "Blend & Go Portable Blender",
+                price: 499,
+                category: "Gadgets",
+                tag: "New",
+                slotId: "blend-and-go",
+                desc: "Blender and drinking bottle in one. Blend shakes or smoothies in 30 seconds, drink straight from the cup, and self-clean with water."
+            },
+            {
+                id: 8,
+                name: "QuickMix Protein Blend (500 g)",
+                price: 199,
+                category: "Food",
+                tag: "Bestseller",
+                slotId: "quickmix-original",
+                variants: [
+                    { label: "Original", slotId: "quickmix-original" },
+                    { label: "Wild Berry", slotId: "quickmix-wild-berry" },
+                    { label: "Banana", slotId: "quickmix-banana" }
+                ],
+                desc: "High-protein pancake and porridge mix with clean ingredients and no added sugar—ready in minutes."
+            },
+            {
+                id: 9,
+                name: "Spice Blend — Veggie & Herbs",
+                price: 99,
+                category: "Food",
+                tag: "",
+                slotId: "spice-veggie-herbs",
+                desc: "Everyday herb and veggie seasoning blend in a clean glass jar with a sage lid for instant flavour."
+            },
+            {
+                id: 10,
+                name: "Spice Blend — Chicken & Tofu",
+                price: 99,
+                category: "Food",
+                tag: "",
+                slotId: "spice-chicken-tofu",
+                desc: "Savory spice mix tailored for chicken, tofu, or bowls—ready in seconds without extra spice clutter."
+            },
+            {
+                id: 11,
+                name: "Spice Blend — Cinnamon & Oats",
+                price: 99,
+                category: "Food",
+                tag: "",
+                slotId: "spice-cinnamon-oats",
+                desc: "Warm cinnamon spice blend designed for morning oats, protein porridge, and quick pancakes."
+            },
+            {
+                id: 12,
+                name: "Smooth Morning Set",
+                price: 549,
+                oldPrice: 627,
+                category: "Value Sets",
+                tag: "Save 78 CZK",
+                slotId: "smooth-morning-set",
+                desc: "Includes QuickMix Blend, Mini Electric Whisk Mixer, and Digital Measuring Spoon for lump-free mornings."
+            }
+        ];
+
+        let cart = [];
+        let wishlist = [];
+        let currentFilter = 'All';
+
+        
+        function switchLowerView(view) {
+            const catalogSection = document.getElementById('catalog');
+            const whySection = document.getElementById('why-preppie');
+
+            if (view === 'why-preppie') {
+                catalogSection.classList.add('hidden');
+                whySection.classList.remove('hidden');
+                whySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                whySection.classList.add('hidden');
+                catalogSection.classList.remove('hidden');
+                catalogSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+       
+        function getActiveSlotId(product) {
+            if (!product.variants) return product.slotId;
+            const selectEl = document.getElementById(`variant-${product.id}`);
+            if (!selectEl) return product.slotId;
+            const found = product.variants.find(v => v.label === selectEl.value);
+            return found ? found.slotId : product.slotId;
+        }
+
+        
+        function handleVariantChange(productId) {
+            const product = products.find(p => p.id === productId);
+            const slotBox = document.getElementById(`slot-box-${productId}`);
+            if (product && slotBox) {
+                slotBox.innerHTML = createProductVisual(getActiveSlotId(product), false);
+            }
+        }
+
+        // 2. Render Products
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+
+            const filtered = products.filter(p => {
+                if (currentFilter === 'All') return true;
+                if (currentFilter === 'Bestsellers') return p.tag === 'Bestseller';
+                if (currentFilter === 'New') return p.tag === 'New';
+                return p.category === currentFilter;
+            });
+
+            filtered.forEach(p => {
+                const isWished = wishlist.includes(p.id);
+                const variantSelect = p.variants ? `
+                    <select id="variant-${p.id}" onchange="handleVariantChange(${p.id})" class="mt-3 w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-medium focus:outline-none focus:border-sage-400">
+                        ${p.variants.map(v => `<option value="${v.label}">${v.label}</option>`).join('')}
+                    </select>
+                ` : '';
+
+                const card = document.createElement('div');
+                card.className = "group relative min-w-0 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-5 flex flex-col justify-between hover:shadow-md hover:border-sage-300 dark:hover:border-sage-600/50 transition-all";
+                card.innerHTML = `
+                    <div>
+                        <!-- Visible Image Slot Container for Custom Product Photo -->
+                        <div class="relative h-64 rounded-xl bg-[#f4f1ea] dark:bg-neutral-800 flex items-center justify-center p-2 mb-4 overflow-hidden">
+                            <div id="slot-box-${p.id}" class="w-full h-full flex items-center justify-center">
+                                ${createProductVisual(p.slotId, false)}
+                            </div>
+                            ${p.tag ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-sage-100 dark:bg-sage-400/20 text-sage-600 dark:text-sage-300 text-[11px] font-semibold">${p.tag}</span>` : ''}
+                            <button onclick="toggleWishlist(${p.id})" aria-label="Favorite" class="absolute top-3 right-3 p-2 rounded-full bg-white/90 dark:bg-neutral-900/90 shadow-sm opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity ${isWished ? 'text-red-500 !opacity-100' : 'text-neutral-400 hover:text-red-500'}">
+                                <svg class="w-4 h-4" fill="${isWished ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="font-semibold text-base leading-snug">${p.name}</h3>
+                            <div class="text-right shrink-0">
+                                <span class="font-bold text-sm">${p.price} CZK</span>
+                                ${p.oldPrice ? `<span class="block text-[11px] text-neutral-400 line-through">${p.oldPrice} CZK</span>` : ''}
+                            </div>
+                        </div>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-2 leading-relaxed">${p.desc}</p>
+                        ${variantSelect}
+                    </div>
+
+                    <button onclick="addToCart(${p.id})" class="mt-5 w-full py-2.5 rounded-xl bg-neutral-900 dark:bg-sage-400 hover:bg-sage-500 dark:hover:bg-sage-300 text-white dark:text-neutral-950 font-semibold text-xs transition-colors">
+                        Add to cart
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 3. Filter Logic
+        function filterProducts(category) {
+            currentFilter = category;
+            switchLowerView('catalog');
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.textContent.trim() === category) {
+                    btn.className = "filter-btn active px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-neutral-900 text-white dark:bg-sage-400 dark:text-neutral-950";
+                } else {
+                    btn.className = "filter-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700";
+                }
+            });
+            renderProducts();
+        }
+
+        // 4. Cart Logic
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const variantEl = document.getElementById(`variant-${id}`);
+            const variant = variantEl ? variantEl.value : null;
+            const activeSlotId = getActiveSlotId(product);
+            const itemKey = variant ? `${id}-${variant}` : `${id}`;
+
+            const existing = cart.find(i => i.key === itemKey);
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ key: itemKey, ...product, slotId: activeSlotId, variant, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`Added ${product.name} to cart`);
+        }
+
+        function updateQty(key, delta) {
+            const item = cart.find(i => i.key === key);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.key !== key);
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(key) {
+            cart = cart.filter(i => i.key !== key);
+            updateCartUI();
+            showToast('Removed from cart');
+        }
+
+        function updateCartUI() {
+            const badge = document.getElementById('cart-badge');
+            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+            badge.textContent = totalQty;
+            badge.classList.toggle('hidden', totalQty === 0);
+
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="text-sm text-neutral-500 text-center py-10">Your cart is empty.</p>`;
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-neutral-800">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${createProductVisual(item.slotId, true)}
+                            <div class="min-w-0">
+                                <h4 class="text-sm font-semibold truncate">${item.name}</h4>
+                                ${item.variant ? `<span class="text-[11px] text-neutral-500 block">${item.variant}</span>` : ''}
+                                <p class="text-xs font-medium text-sage-600 dark:text-sage-400">${item.price} CZK</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="updateQty('${item.key}', -1)" class="w-6 h-6 rounded-lg bg-white dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 text-xs font-bold">-</button>
+                            <span class="text-xs font-semibold w-4 text-center">${item.qty}</span>
+                            <button onclick="updateQty('${item.key}', 1)" class="w-6 h-6 rounded-lg bg-white dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 text-xs font-bold">+</button>
+                            <button onclick="removeFromCart('${item.key}')" aria-label="Remove item" title="Remove" class="ml-1 px-2 py-1 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">Remove</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            document.getElementById('cart-total').textContent = `${total} CZK`;
+        }
+
+        function checkoutDemo() {
+            if (cart.length === 0) {
+                showToast('Your cart is empty');
+                return;
+            }
+            cart = [];
+            updateCartUI();
+            closeDrawer('cart-drawer');
+            showToast('Order placed! (Student Demo)');
+        }
+
+        // 5. Wishlist Logic
+        function toggleWishlist(id) {
+            if (wishlist.includes(id)) {
+                wishlist = wishlist.filter(w => w !== id);
+                showToast('Removed from favorites');
+            } else {
+                wishlist.push(id);
+                showToast('Saved to favorites');
+            }
+            updateWishlistUI();
+            renderProducts();
+        }
+
+        function removeFromWishlist(id) {
+            wishlist = wishlist.filter(w => w !== id);
+            updateWishlistUI();
+            renderProducts();
+            showToast('Removed from favorites');
+        }
+
+        function updateWishlistUI() {
+            const badge = document.getElementById('wishlist-badge');
+            badge.textContent = wishlist.length;
+            badge.classList.toggle('hidden', wishlist.length === 0);
+
+            const container = document.getElementById('wishlist-items');
+            if (wishlist.length === 0) {
+                container.innerHTML = `<p class="text-sm text-neutral-500 text-center py-10">No favorites saved yet.</p>`;
+            } else {
+                container.innerHTML = wishlist.map(id => {
+                    const p = products.find(prod => prod.id === id);
+                    return `
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-neutral-800">
+                            <div class="flex items-center gap-3 min-w-0">
+                                ${createProductVisual(p.slotId, true)}
+                                <div class="min-w-0">
+                                    <h4 class="text-sm font-semibold truncate">${p.name}</h4>
+                                    <p class="text-xs text-neutral-500">${p.price} CZK</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="addToCart(${p.id}); closeDrawer('wishlist-drawer')" class="px-3 py-1.5 rounded-lg bg-sage-400 text-neutral-950 text-xs font-semibold">Add</button>
+                                <button onclick="removeFromWishlist(${p.id})" aria-label="Remove favorite" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">Remove</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 6. Theme, Modals, Drawers & Toast
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        function openDrawer(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeDrawer(id) { document.getElementById(id).classList.add('hidden'); }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2200);
+        }
+
+        // Initialize
+        renderProducts();
+        updateCartUI();
+        updateWishlistUI();
+    </script>
+</body>
+</html>
