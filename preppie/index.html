@@ -347,6 +347,19 @@
         </div>
     </div>
 
+    <!-- Product Quick View -->
+    <div id="product-details-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="product-details-title" aria-hidden="true">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeProductDetails()"></div>
+        <div class="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 sm:p-8 shadow-2xl">
+            <button type="button" data-close-product-details aria-label="Close product details" onclick="closeProductDetails()" class="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/90 dark:bg-neutral-800/90 text-neutral-500 hover:text-neutral-900 dark:hover:text-white shadow-sm transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
+            <div id="product-details-content" class="pt-8 sm:pt-2"></div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
         Added to cart
@@ -354,9 +367,9 @@
 
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
     <script>
-        // Paste your custom image files next to index.html and map each slot ID to its filename.
-        // Example to paste inside createProductVisual(slotId):
-        // return `<img src="images/${slotId}.jpg" alt="${slotId}" class="w-full h-full object-cover rounded-xl" />`;
+        // Put the image files next to this page and match each product slot to a filename.
+        // For images in a separate folder, the path could look like this:
+        // return `<img src="images/${slotId}.jpg" alt="${slotId}" class="w-full h-full object-contain rounded-xl" />`;
         const IMAGE_SLOT_FILES = {
             "clip-on-strainer": "sitko.jpeg",
             "oil-sprayer-2in1": "Olej.jpeg",
@@ -376,7 +389,7 @@
             "smooth-morning-set": "setPoriddge.jpeg"
         };
 
-       
+        // Find the image for a product or variant and return its img tag.
         function createProductVisual(slotId, compact = false) {
             const filename = IMAGE_SLOT_FILES[slotId];
             const sizeClass = compact
@@ -395,7 +408,7 @@
 
            
 
-        // 1. Product Data 
+        // Product details used to build the catalog.
         const products = [
             {
                 id: 1,
@@ -404,7 +417,13 @@
                 category: "Gadgets",
                 tag: "Bestseller",
                 slotId: "clip-on-strainer",
-                desc: "Snaps onto pots and pans so you can drain pasta or veggies in seconds without hauling out a bulky colander."
+                desc: "Snaps onto pots and pans so you can drain pasta or veggies in seconds without hauling out a bulky colander.",
+                specs: {
+                    "Material": "Food-grade LFGB silicone & 304 stainless steel clips",
+                    "Dimensions": "22.5 × 8.5 × 5.2 cm",
+                    "Capacity / Fit": "Fits pots & pans with 16–24 cm rim diameter",
+                    "Care": "Dishwasher safe & heat-resistant up to 230 °C"
+                }
             },
             {
                 id: 2,
@@ -413,7 +432,13 @@
                 category: "Gadgets",
                 tag: "Bestseller",
                 slotId: "oil-sprayer-2in1",
-                desc: "Minimalist bottle that sprays a light mist for pans and air fryers or pours smoothly when tilted—no messy hands."
+                desc: "Minimalist bottle that sprays a light mist for pans and air fryers or pours smoothly when tilted—no messy hands.",
+                specs: {
+                    "Material": "Borosilicate glass, food-grade PP & 304 stainless steel nozzle",
+                    "Dimensions": "Ø 7.8 × 18.5 cm",
+                    "Capacity": "470 ml (approx. 0.15 ml per spray mist)",
+                    "Care": "Hand wash recommended; wipe spray nozzle periodically"
+                }
             },
             {
                 id: 3,
@@ -422,7 +447,13 @@
                 category: "Gadgets",
                 tag: "",
                 slotId: "digital-measuring-spoon",
-                desc: "Shows exact weight right in the handle (from 0.1 g) for protein powder, oats, or spices without extra bowls or a big scale."
+                desc: "Shows exact weight right in the handle (from 0.1 g) for protein powder, oats, or spices without extra bowls or a big scale.",
+                specs: {
+                    "Material": "ABS housing & removable food-grade 304 stainless steel scoop",
+                    "Dimensions": "23.0 × 5.5 × 3.2 cm",
+                    "Capacity": "Up to 500 g in 0.1 g increments (g / ml / oz / fl oz)",
+                    "Care": "Detach scoop before washing; wipe handle with a damp cloth (not submersible)"
+                }
             },
             {
                 id: 4,
@@ -431,7 +462,13 @@
                 category: "Gadgets",
                 tag: "Bestseller",
                 slotId: "usb-mini-chopper",
-                desc: "Chops garlic, onions, herbs, or nuts in seconds with one button. Cord-free, compact, and easy to rinse."
+                desc: "Chops garlic, onions, herbs, or nuts in seconds with one button. Cord-free, compact, and easy to rinse.",
+                specs: {
+                    "Material": "BPA-free PC bowl, 304 stainless steel blades & food-grade PP lid",
+                    "Dimensions": "Ø 9.2 × 13.5 cm",
+                    "Capacity": "250 ml bowl",
+                    "Care": "Rinse bowl & blades immediately after use; keep motor head dry (USB-C rechargeable)"
+                }
             },
             {
                 id: 5,
@@ -445,7 +482,13 @@
                     { label: "Round Half-and-Half", slotId: "pan-round-half" },
                     { label: "Square 4-Section", slotId: "pan-square-4-section" }
                 ],
-                desc: "Non-stick pan with separate zones so you can cook eggs, veggies, or pancakes at once and wash fewer pans."
+                desc: "Non-stick pan with separate zones so you can cook eggs, veggies, or pancakes at once and wash fewer pans.",
+                specs: {
+                    "Material": "Cast aluminum core with PFOA-free non-stick coating & soft-touch handle",
+                    "Dimensions": "~26 cm diameter / ~24 × 24 cm square (handle +17 cm)",
+                    "Capacity": "3–4 separated portions per cook (induction & standard hobs compatible)",
+                    "Care": "Hand wash with soft sponge; use silicone or wooden utensils (avoid metal scouring pads)"
+                }
             },
             {
                 id: 6,
@@ -454,7 +497,13 @@
                 category: "Gadgets",
                 tag: "New",
                 slotId: "mini-electric-whisk",
-                desc: "Compact handheld whisk/mixer that blends protein mixes, porridge, eggs, or matcha smoothly without clumps or a big blender."
+                desc: "Compact handheld whisk/mixer that blends protein mixes, porridge, eggs, or matcha smoothly without clumps or a big blender.",
+                specs: {
+                    "Material": "304 stainless steel whisk coil & matte ABS/PP handle",
+                    "Dimensions": "22.5 × 3.5 × 3.5 cm",
+                    "Capacity": "Ideal for 150–400 ml drinks, batters & shakes",
+                    "Care": "Whisk only in warm soapy water and rinse; never submerge the motor handle"
+                }
             },
             {
                 id: 7,
@@ -463,7 +512,13 @@
                 category: "Gadgets",
                 tag: "New",
                 slotId: "blend-and-go",
-                desc: "Blender and drinking bottle in one. Blend shakes or smoothies in 30 seconds, drink straight from the cup, and self-clean with water."
+                desc: "Blender and drinking bottle in one. Blend shakes or smoothies in 30 seconds, drink straight from the cup, and self-clean with water.",
+                specs: {
+                    "Material": "BPA-free Tritan cup, food-grade silicone seal & 304 stainless steel 6-blade unit",
+                    "Dimensions": "Ø 8.5 × 22.0 cm",
+                    "Capacity": "400 ml blending & drinking cup",
+                    "Care": "Add water + drop of dish soap and blend for 15s to self-clean; do not submerge charging port"
+                }
             },
             {
                 id: 8,
@@ -477,7 +532,13 @@
                     { label: "Wild Berry", slotId: "quickmix-wild-berry" },
                     { label: "Banana", slotId: "quickmix-banana" }
                 ],
-                desc: "High-protein pancake and porridge mix with clean ingredients and no added sugar—ready in minutes."
+                desc: "High-protein pancake and porridge mix with clean ingredients and no added sugar—ready in minutes.",
+                specs: {
+                    "Net weight": "500 g (approx. 14–16 servings)",
+                    "Ingredients / Composition": "Oat flour, whey/plant protein blend, natural flavourings, sweetening/thickener (no added refined sugar)",
+                    "Prep & Macros highlight": "High protein, quick mix with milk, water, or kefir for pancakes or porridge",
+                    "Storage & Care": "Store tightly sealed in a cool, dry place away from direct sunlight; consume within 60 days of opening"
+                }
             },
             {
                 id: 9,
@@ -486,7 +547,13 @@
                 category: "Food",
                 tag: "",
                 slotId: "spice-veggie-herbs",
-                desc: "Everyday herb and veggie seasoning blend in a clean glass jar with a sage lid for instant flavour."
+                desc: "Everyday herb and veggie seasoning blend in a clean glass jar with a sage lid for instant flavour.",
+                specs: {
+                    "Net weight": "65 g",
+                    "Ingredients / Composition": "Dried oregano, basil, thyme, garlic granules, sweet paprika, onion, sea salt, black pepper",
+                    "Best for": "Roasted veggies, sheet-pan dinners, egg scrambles & bowls",
+                    "Storage & Care": "Keep jar tightly closed in a cool, dry cupboard away from heat and moisture"
+                }
             },
             {
                 id: 10,
@@ -495,7 +562,13 @@
                 category: "Food",
                 tag: "",
                 slotId: "spice-chicken-tofu",
-                desc: "Savory spice mix tailored for chicken, tofu, or bowls—ready in seconds without extra spice clutter."
+                desc: "Savory spice mix tailored for chicken, tofu, or bowls—ready in seconds without extra spice clutter.",
+                specs: {
+                    "Net weight": "70 g",
+                    "Ingredients / Composition": "Smoked paprika, garlic, cumin, coriander, onion, dried herbs, sea salt, pepper",
+                    "Best for": "Chicken breast/thighs, firm tofu, wraps & rice bowls",
+                    "Storage & Care": "Keep jar tightly closed in a cool, dry cupboard away from heat and moisture"
+                }
             },
             {
                 id: 11,
@@ -504,7 +577,13 @@
                 category: "Food",
                 tag: "",
                 slotId: "spice-cinnamon-oats",
-                desc: "Warm cinnamon spice blend designed for morning oats, protein porridge, and quick pancakes."
+                desc: "Warm cinnamon spice blend designed for morning oats, protein porridge, and quick pancakes.",
+                specs: {
+                    "Net weight": "75 g",
+                    "Ingredients / Composition": "Ground Ceylon/cassia cinnamon, touch of nutmeg, natural vanilla aroma, fine sea salt",
+                    "Best for": "Oatmeal, overnight oats, protein porridge & pancakes",
+                    "Storage & Care": "Keep jar tightly closed in a cool, dry cupboard away from heat and moisture"
+                }
             },
             {
                 id: 12,
@@ -514,15 +593,22 @@
                 category: "Value Sets",
                 tag: "Save 78 CZK",
                 slotId: "smooth-morning-set",
-                desc: "Includes QuickMix Blend, Mini Electric Whisk Mixer, and Digital Measuring Spoon for lump-free mornings."
+                desc: "Includes QuickMix Blend, Mini Electric Whisk Mixer, and Digital Measuring Spoon for lump-free mornings.",
+                specs: {
+                    "Net weight / Contents": "500 g QuickMix blend + Mini Electric Whisk Mixer + Digital Measuring Spoon",
+                    "Included items & specs": "Combines lump-free mixing, 0.1 g precision portioning & high-protein morning mix",
+                    "Value / Fit": "Ideal starter bundle for dorm or studio mornings (saves 78 CZK)",
+                    "Care": "Follow individual care instructions for each included item; store dry mix sealed"
+                }
             }
         ];
 
         let cart = [];
         let wishlist = [];
         let currentFilter = 'All';
+        let detailsReturnFocus = null;
 
-        
+        // Switch between the catalog and the Why Preppie section.
         function switchLowerView(view) {
             const catalogSection = document.getElementById('catalog');
             const whySection = document.getElementById('why-preppie');
@@ -538,25 +624,126 @@
             }
         }
 
-       
+        function getActiveVariantLabel(product) {
+            if (!product.variants) return null;
+            const selectEl = document.getElementById(`variant-${product.id}`);
+            return selectEl ? selectEl.value : product.variants[0].label;
+        }
+
+        // Find the image slot for the selected variant.
         function getActiveSlotId(product) {
             if (!product.variants) return product.slotId;
-            const selectEl = document.getElementById(`variant-${product.id}`);
-            if (!selectEl) return product.slotId;
-            const found = product.variants.find(v => v.label === selectEl.value);
+            const activeVariant = getActiveVariantLabel(product);
+            const found = product.variants.find(v => v.label === activeVariant);
             return found ? found.slotId : product.slotId;
         }
 
-        
+        // Refresh the card image when its variant changes.
         function handleVariantChange(productId) {
             const product = products.find(p => p.id === productId);
             const slotBox = document.getElementById(`slot-box-${productId}`);
             if (product && slotBox) {
                 slotBox.innerHTML = createProductVisual(getActiveSlotId(product), false);
+                const detailsModal = document.getElementById('product-details-modal');
+                if (!detailsModal.classList.contains('hidden') && Number(detailsModal.dataset.productId) === productId) {
+                    renderProductDetails(product);
+                }
             }
         }
 
-        // 2. Render Products
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[character]);
+        }
+
+        function renderProductDetails(product) {
+            const activeVariantLabel = getActiveVariantLabel(product);
+            const activeVariant = product.variants
+                ? product.variants.find(variant => variant.label === activeVariantLabel)
+                : null;
+            const price = activeVariant && Number.isFinite(activeVariant.price) ? activeVariant.price : product.price;
+            const variantSelect = product.variants ? `
+                <label for="details-variant-${product.id}" class="block text-xs font-semibold text-neutral-600 dark:text-neutral-300 mb-1.5">Variant</label>
+                <select id="details-variant-${product.id}" onchange="handleDetailsVariantChange(${product.id})" class="w-full px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm font-medium focus:outline-none focus:border-sage-400">
+                    ${product.variants.map(variant => `<option value="${escapeHtml(variant.label)}" ${variant.label === activeVariantLabel ? 'selected' : ''}>${escapeHtml(variant.label)}</option>`).join('')}
+                </select>
+            ` : '';
+            const specifications = Object.entries(product.specs).map(([label, value]) => `
+                <div class="rounded-xl bg-neutral-50 dark:bg-neutral-800/70 border border-neutral-200/70 dark:border-neutral-700/70 p-3">
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">${escapeHtml(label)}</dt>
+                    <dd class="mt-1 text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">${escapeHtml(value)}</dd>
+                </div>
+            `).join('');
+            const oldPrice = product.oldPrice
+                ? `<span class="ml-2 text-sm text-neutral-400 line-through">${product.oldPrice} CZK</span>`
+                : '';
+
+            document.getElementById('product-details-content').innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                    <div class="aspect-square max-h-[440px] rounded-2xl bg-[#f4f1ea] dark:bg-neutral-800 flex items-center justify-center overflow-hidden p-4">
+                        ${createProductVisual(getActiveSlotId(product), false)}
+                    </div>
+                    <div class="flex flex-col">
+                        ${product.category ? `<span class="inline-flex w-fit px-2.5 py-1 rounded-full bg-sage-100/90 text-sage-800 border border-sage-200/80 dark:bg-sage-400/15 dark:text-sage-300 dark:border-sage-400/30 text-xs font-semibold uppercase tracking-wide">${escapeHtml(product.category)}</span>` : ''}
+                        <h2 id="product-details-title" class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight">${escapeHtml(product.name)}</h2>
+                        ${activeVariantLabel ? `<p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">${escapeHtml(activeVariantLabel)}</p>` : ''}
+                        <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">${escapeHtml(product.desc)}</p>
+                        <p class="mt-4 text-xl font-bold text-neutral-900 dark:text-white">${price} CZK${oldPrice}</p>
+                        ${variantSelect ? `<div class="mt-4">${variantSelect}</div>` : ''}
+                        <button type="button" onclick="addToCart(${product.id}); closeProductDetails()" class="mt-5 w-full py-3 rounded-xl bg-sage-400 hover:bg-sage-500 text-neutral-950 font-semibold text-sm transition-colors">
+                            Add to cart
+                        </button>
+                    </div>
+                </div>
+                <section class="mt-7">
+                    <h3 class="text-base font-bold mb-3">Specifications</h3>
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3">${specifications}</dl>
+                </section>
+            `;
+        }
+
+        function handleDetailsVariantChange(productId) {
+            const detailsSelect = document.getElementById(`details-variant-${productId}`);
+            const productSelect = document.getElementById(`variant-${productId}`);
+            if (detailsSelect && productSelect) {
+                productSelect.value = detailsSelect.value;
+                handleVariantChange(productId);
+            }
+        }
+
+        function openProductDetails(productId) {
+            const product = products.find(item => item.id === productId);
+            if (!product) throw new Error(`Unknown product id: ${productId}`);
+
+            const modal = document.getElementById('product-details-modal');
+            detailsReturnFocus = document.activeElement;
+            modal.dataset.productId = productId;
+            renderProductDetails(product);
+            modal.classList.remove('hidden');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('overflow-hidden');
+            modal.querySelector('[data-close-product-details]').focus();
+        }
+
+        function closeProductDetails() {
+            const modal = document.getElementById('product-details-modal');
+            if (modal.classList.contains('hidden')) return;
+
+            modal.classList.add('hidden');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('overflow-hidden');
+            if (detailsReturnFocus && typeof detailsReturnFocus.focus === 'function') {
+                detailsReturnFocus.focus();
+            }
+            detailsReturnFocus = null;
+        }
+
+        // Build cards for the products that match the current filter.
         function renderProducts() {
             const grid = document.getElementById('product-grid');
             grid.innerHTML = '';
@@ -582,10 +769,10 @@
                     <div>
                         <!-- Visible Image Slot Container for Custom Product Photo -->
                         <div class="relative h-64 rounded-xl bg-[#f4f1ea] dark:bg-neutral-800 flex items-center justify-center p-2 mb-4 overflow-hidden">
-                            <div id="slot-box-${p.id}" class="w-full h-full flex items-center justify-center">
+                            <button type="button" id="slot-box-${p.id}" aria-label="View details for ${p.name}" onclick="openProductDetails(${p.id})" class="w-full h-full flex items-center justify-center cursor-zoom-in rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-500">
                                 ${createProductVisual(p.slotId, false)}
-                            </div>
-                            ${p.tag ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-sage-100 dark:bg-sage-400/20 text-sage-600 dark:text-sage-300 text-[11px] font-semibold">${p.tag}</span>` : ''}
+                            </button>
+                            ${p.tag ? `<span class="absolute z-10 top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 text-neutral-900 border border-neutral-200/80 shadow-sm dark:bg-neutral-900/95 dark:text-sage-300 dark:border-sage-400/40 text-[11px] font-semibold">${p.tag}</span>` : ''}
                             <button onclick="toggleWishlist(${p.id})" aria-label="Favorite" class="absolute top-3 right-3 p-2 rounded-full bg-white/90 dark:bg-neutral-900/90 shadow-sm opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity ${isWished ? 'text-red-500 !opacity-100' : 'text-neutral-400 hover:text-red-500'}">
                                 <svg class="w-4 h-4" fill="${isWished ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
@@ -594,13 +781,16 @@
                         </div>
 
                         <div class="flex items-start justify-between gap-2">
-                            <h3 class="font-semibold text-base leading-snug">${p.name}</h3>
+                            <h3 class="font-semibold text-base leading-snug">
+                                <button type="button" onclick="openProductDetails(${p.id})" class="text-left hover:text-sage-700 dark:hover:text-sage-300 transition-colors">${p.name}</button>
+                            </h3>
                             <div class="text-right shrink-0">
                                 <span class="font-bold text-sm">${p.price} CZK</span>
                                 ${p.oldPrice ? `<span class="block text-[11px] text-neutral-400 line-through">${p.oldPrice} CZK</span>` : ''}
                             </div>
                         </div>
                         <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-2 leading-relaxed">${p.desc}</p>
+                        <button type="button" onclick="openProductDetails(${p.id})" class="mt-2 text-[11px] font-semibold text-sage-700 dark:text-sage-300 hover:underline underline-offset-2">Details</button>
                         ${variantSelect}
                     </div>
 
@@ -612,7 +802,7 @@
             });
         }
 
-        // 3. Filter Logic
+        // Apply a filter and update the selected filter button.
         function filterProducts(category) {
             currentFilter = category;
             switchLowerView('catalog');
@@ -626,7 +816,7 @@
             renderProducts();
         }
 
-        // 4. Cart Logic
+        // Cart actions and updates.
         function addToCart(id) {
             const product = products.find(p => p.id === id);
             const variantEl = document.getElementById(`variant-${id}`);
@@ -705,7 +895,7 @@
             showToast('Order placed! (Student Demo)');
         }
 
-        // 5. Wishlist Logic
+        // Add or remove products from the wishlist.
         function toggleWishlist(id) {
             if (wishlist.includes(id)) {
                 wishlist = wishlist.filter(w => w !== id);
@@ -755,7 +945,7 @@
             }
         }
 
-        // 6. Theme, Modals, Drawers & Toast
+        // Theme, modal, drawer, and toast controls.
         document.getElementById('theme-toggle').addEventListener('click', () => {
             document.documentElement.classList.toggle('dark');
         });
@@ -765,6 +955,10 @@
         function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeProductDetails();
+        });
+
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.textContent = msg;
@@ -772,7 +966,7 @@
             setTimeout(() => toast.classList.add('opacity-0'), 2200);
         }
 
-        // Initialize
+        // Set up the page when it loads.
         renderProducts();
         updateCartUI();
         updateWishlistUI();
